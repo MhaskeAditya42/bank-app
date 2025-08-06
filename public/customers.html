@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Customers - Banking Application</title>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">&larr; Back to Registration</a>
+    <h1>All Customers</h1>
+    <table id="customersTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Address</th>
+          <th>Account Number</th>
+          <th>Balance</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Customer rows will be injected here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // Fetch customer data from API
+    async function loadCustomers() {
+      try {
+        const response = await fetch("/api/customers");
+        const result = await response.json();
+
+        const tbody = document.querySelector("#customersTable tbody");
+        tbody.innerHTML = "";
+
+        if (result.success && result.data.length > 0) {
+          result.data.forEach(customer => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td>${customer.id}</td>
+              <td>${customer.first_name} ${customer.last_name}</td>
+              <td>${customer.email}</td>
+              <td>${customer.mobile_number}</td>
+              <td>${customer.address}</td>
+              <td>${customer.account_number}</td>
+              <td>${customer.opening_balance}</td>
+              <td>${customer.account_type}</td>
+            `;
+            tbody.appendChild(row);
+          });
+        } else {
+          const row = document.createElement("tr");
+          row.innerHTML = `<td colspan="8">No customers found.</td>`;
+          tbody.appendChild(row);
+        }
+      } catch (error) {
+        console.error("Error loading customers:", error);
+        const tbody = document.querySelector("#customersTable tbody");
+        tbody.innerHTML = `<tr><td colspan="8">Failed to load customer data.</td></tr>`;
+      }
+    }
+
+    // Load on page load
+    window.onload = loadCustomers;
+  </script>
+</body>
+</html>
